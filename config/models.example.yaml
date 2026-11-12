@@ -1,0 +1,34 @@
+# Model catalog template. Copy to config/models.yaml (git-ignored) and edit.
+# Field reference: docs/design/03-low-level-design.md#lld-23-model-catalog-and-provider-routing
+models:
+  vertex-gemini-pro:
+    provider: vertex
+    model_name: gemini-<x.y>-pro-<NNN>        # versioned id; aliases are rejected
+    capabilities: { images: true, pdf: true, json_schema: true, system_role: true, seed: true }
+    context_window: 1000000
+    max_concurrency: 32
+    pricing: { input_per_1m_usd: 0.0, output_per_1m_usd: 0.0 }   # fill from the current price list
+    data_policy: enterprise
+    enabled: false                             # enable once Vertex credentials are configured
+
+  local-text-small:
+    provider: openai_compatible
+    base_url: http://model-server:11434/v1
+    model_name: qwen2.5:7b-instruct
+    model_pin: sha256:<full digest from GET /api/tags>
+    api_key_ref: null
+    capabilities: { images: false, pdf: false, json_schema: true, system_role: true, seed: true }
+    context_window: 16384
+    max_concurrency: 2
+    timeout_seconds: 300
+    pricing: { input_per_1m_usd: 0, output_per_1m_usd: 0 }
+    data_policy: local
+    enabled: true
+
+  replay:
+    provider: replay
+    capabilities: { images: true, pdf: true, json_schema: true, system_role: true, seed: true }
+    context_window: 1000000
+    pricing: { input_per_1m_usd: 0, output_per_1m_usd: 0 }
+    data_policy: local
+    enabled: true

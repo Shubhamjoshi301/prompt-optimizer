@@ -1,0 +1,17 @@
+# Run/job limits template (requirements Q9, design HLD-07). Copy to config/limits.yaml.
+# default = used when the user sets nothing; max = hard ceiling the UI cannot exceed.
+dataset:
+  rows:            { default: 500,  max: 2000 }
+  file_size_mb:    { default: 10,   max: 20 }
+run:
+  repeats:         { default: 1,    max: 5 }
+  max_calls:       { default: 2000, max: 50000 }
+  max_tokens:      { default: 5000000, max: 100000000 }
+  max_cost_usd:    { default: 10,   max: 200 }
+  wall_clock_min:  { default: 30,   max: 240 }
+optimization_job:
+  iterations:               { default: 3,  max: 10 }
+  candidates_per_iteration: { default: 3,  max: 5 }
+  patience:                 { default: 2,  max: 5 }
+  top_n_holdout:            { default: 2,  max: 3 }
+  wall_clock_min:           { default: 60, max: 240 }

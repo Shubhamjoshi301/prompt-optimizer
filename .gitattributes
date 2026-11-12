@@ -1,0 +1,13 @@
+# Normalize line endings; keep shell/Docker files LF so containers work from Windows checkouts.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary fixtures
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gguf binary

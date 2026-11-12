@@ -1,0 +1,63 @@
+# Agentic Prompt Optimizer — local / internal deployment.
+# Today:   `docker compose up -d postgres`                     (database only)
+#          `docker compose --profile local-llm up -d`          (+ optional Ollama model server)
+# Later:   api / worker / web services are added once their Dockerfiles exist (see docs/design/01-high-level-design.md#hld-10-deployment).
+
+name: prompt-optimizer
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-prompt_optimizer}
+      POSTGRES_USER: ${POSTGRES_USER:-optimizer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # loopback only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+    restart: unless-stopped
+
+  # Optional free/local model server (docs/guides/local-free-models.md). No published ports:
+  # only containers on the internal network (the worker) can reach it.
+  model-server:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}   # pin an exact version in .env
+    profiles: ["local-llm"]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-16384}
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-2}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+    volumes:
+      - ollama-models:/root/.ollama
+    # GPU: uncomment on hosts with an NVIDIA GPU + container toolkit (or Docker Desktop + WSL2 GPU support).
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    networks: [internal]
+    restart: unless-stopped
+
+  # --- To be enabled when the application code exists -------------------------
+  # migrate:  build: ./backend   command: alembic upgrade head
+  # api:      build: ./backend   command: uvicorn ...          (no provider credentials)
+  # worker:   build: ./backend   command: python -m optimizer.entrypoints.worker
+  #           secrets: [vertex-sa]   volumes: ["${DATASET_ROOT_HOST}:/data/datasets:ro"]
+  # web:      build: ./frontend
+  # sso-proxy: oauth2-proxy in front of web + api
+
+volumes:
+  pgdata:
+  ollama-models:
+
+networks:
+  internal:
