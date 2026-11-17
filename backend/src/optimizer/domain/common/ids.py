@@ -11,6 +11,7 @@ import time
 import uuid
 from typing import NewType
 
+UserId = NewType("UserId", uuid.UUID)
 ProjectId = NewType("ProjectId", uuid.UUID)
 ExperimentId = NewType("ExperimentId", uuid.UUID)
 PromptVersionId = NewType("PromptVersionId", uuid.UUID)

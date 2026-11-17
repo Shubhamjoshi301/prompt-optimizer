@@ -258,6 +258,7 @@ classDiagram
     system
     user
     both
+    none
   }
   class Partition {
     <<enumeration>>
