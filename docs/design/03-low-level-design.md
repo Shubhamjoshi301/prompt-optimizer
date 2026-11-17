@@ -351,7 +351,7 @@ error     := "{{" not followed by a valid name and "}}"   -> TemplateSyntaxError
 
 - Both layers are parsed. Variables in system instructions follow the same rules (Q2).
 - **Validation output** (PRM-03): `missing = template_vars - row_keys` per row (a blocking error), `unused = row_keys - template_vars` across the dataset (a warning).
-- **Content hash:** `sha256( b"v1\0" + len(system).to_bytes(8) + system_utf8 + len(user).to_bytes(8) + user_utf8 )`. The length prefixes stop two different (system, user) pairs from hashing the same.
+- **Content hash:** `sha256( b"v1\0" + len(system_utf8).to_bytes(8, "big") + system_utf8 + len(user_utf8).to_bytes(8, "big") + user_utf8 )`, implemented by `domain.common.hashing.length_prefixed_hash("v1", system, user)`. Each length prefix counts **bytes**, not characters, so two different (system, user) pairs can't hash the same.
 
 ---
 
