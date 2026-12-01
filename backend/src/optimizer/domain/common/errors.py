@@ -8,6 +8,7 @@ to job and case outcomes.
 """
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 
 class AppError(Exception):
@@ -27,15 +28,30 @@ class DomainError(AppError):
     code = "domain_error"
 
 
+class Severity(StrEnum):
+    ERROR = "error"  # blocks runs (DS-04)
+    WARNING = "warning"  # shown, never blocks
+
+
 @dataclass(frozen=True, slots=True)
 class ValidationIssue:
-    """One problem with user input, precise enough to fix (DS-04)."""
+    """One problem with user input, precise enough to fix (DS-04, LLD-04).
+
+    ``message`` says what is wrong and ``hint`` how to fix it. Neither may quote
+    dataset content: refer to rows, columns, JSON paths and variable names only.
+    """
 
     code: str
+    message: str
     hint: str
+    severity: Severity = Severity.ERROR
     row: int | None = None
     column: str | None = None
     path: str | None = None
+
+    @property
+    def is_blocking(self) -> bool:
+        return self.severity is Severity.ERROR
 
 
 class ValidationFailed(DomainError):

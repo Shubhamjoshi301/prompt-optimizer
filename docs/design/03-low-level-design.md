@@ -407,6 +407,7 @@ classDiagram
   class SplitAssigner {
     +assign(List~UUID~ case_ids, str seed, int holdout_pct) Map~UUID,Partition~
   }
+  ValidationRule <|.. RowShapeRule
   ValidationRule <|.. FilePathsJsonRule
   ValidationRule <|.. VariablesJsonRule
   ValidationRule <|.. ExpectedOutputRule
@@ -435,6 +436,12 @@ classDiagram
 | `RequestSizeRule` | error | Row 4: "Total attached size of 24 MB exceeds the per-request limit." |
 | `UnusedVariablesRule` | warning | "`ticket_id` is supplied in 40 rows but isn't used by the template." |
 | `MixedFormatRule` | warning | "92% of expected outputs are JSON. Rows 3, 17 and 40 aren't." |
+| `RowShapeRule` | error | Row 6: "Row has 4 fields, the header has 3." Hint: quote values that contain commas. |
+
+- **JSON cells are parsed strictly:** `NaN`/`Infinity` and duplicate object keys are errors, since both would make hashes and comparisons ambiguous. An empty `file_paths_json` cell means no files; an empty `variables_json` cell means no variables.
+- **Expected output format:** an expected output counts as JSON only when it parses to an **object or array**. Scalars like `42` or `"yes"` are text, because the structured JSON evaluators compare fields.
+- **Unreadable files** (not UTF-8, CSV syntax error, empty) produce one blocking issue from the parser. A broken header skips the row rules, which would only repeat the same problem on every row.
+- `FileReferenceRule` and `RequestSizeRule` run in the worker, where the storage port is available ([LLD-05](#lld-05-file-storage)). All other rules are pure domain code.
 
 ```mermaid
 sequenceDiagram

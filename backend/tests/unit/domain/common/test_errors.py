@@ -10,6 +10,7 @@ from optimizer.domain.common.errors import (
     LimitExceeded,
     NotFound,
     ProviderError,
+    Severity,
     StaleRevision,
     ValidationFailed,
     ValidationIssue,
@@ -61,11 +62,21 @@ class TestHierarchy:
 class TestFields:
     def test_validation_failed_keeps_issues(self) -> None:
         issue = ValidationIssue(
-            code="bad_json", hint="Fix the JSON", row=9, column="variables_json"
+            code="bad_json",
+            message="Invalid JSON",
+            hint="Fix the JSON",
+            row=9,
+            column="variables_json",
         )
         err = ValidationFailed([issue])
         assert err.issues == (issue,)
         assert err.message == "1 validation issue(s)"
+
+    def test_issue_severity_defaults_to_blocking_error(self) -> None:
+        issue = ValidationIssue(code="c", message="m", hint="h")
+        assert issue.severity is Severity.ERROR
+        assert issue.is_blocking
+        assert not ValidationIssue("c", "m", "h", severity=Severity.WARNING).is_blocking
 
     def test_validation_failed_needs_an_issue(self) -> None:
         with pytest.raises(ValueError, match="at least one"):

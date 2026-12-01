@@ -39,9 +39,11 @@ pnpm-debug.log*
 yarn-error.log*
 
 # ---- Datasets, exports, model caches (large / sensitive) ----
-data/
-datasets/
-exports/
+# Anchored to the repo root with a leading "/", so source packages such as
+# backend/src/optimizer/domain/datasets/ are NOT ignored.
+/data/
+/datasets/
+/exports/
 *.gguf
 .ollama/
 .cache/huggingface/
